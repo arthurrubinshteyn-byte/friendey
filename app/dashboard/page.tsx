@@ -26,7 +26,7 @@ function getWeekDays(offset = 0) {
   sunday.setHours(0, 0, 0, 0)
   return Array.from({ length: 7 }, (_, i) => {
     const d = new Date(sunday)
-    d.Date(sunday.getDate() + i)
+    d.setDate(sunday.getDate() + i)
     return d
   })
 }
