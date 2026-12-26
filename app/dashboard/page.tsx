@@ -148,27 +148,27 @@ export default function Dashboard() {
   const [journalId, setJournalId] = useState<string | null>(null)
   const [journalSaved, setJournalSaved] = useState(true)
   const [journalLoaded, setJournalLoaded] = useState(false)
-  const [NotesOpen, setNotesOpen] = useState(false)
-  const [NotesContent, setNotesContent] = useState('')
-  const [NotesId, setNotesId] = useState<string | null>(null)
-  const [NotesSaved, setNotesSaved] = useState(true)
-  const [NotesLoaded, setQuickNotesLoaded] = useState(false)
+  const [Open, setOpen] = useState(false)
+  const [Content, setContent] = useState('')
+  const [Id, setId] = useState<string | null>(null)
+  const [Saved, setSaved] = useState(true)
+  const [Loaded, setQuickLoaded] = useState(false)
   const debounceTimers = useRef<{ [key: string]: ReturnType<typeof setTimeout> }>({})
   const journalTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const quickNotesTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const quickTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const weekOffsetRef = useRef(0)
   const todayIndex = new Date().getDay()
   const weekDays = getWeekDays(weekOffset)
 
-  const loadNotes = useCallback(async (offset: number) => {
+  const load = useCallback(async (offset: number) => {
     const days = getWeekDays(offset)
     const weekStart = fmt(days[0])
     const { data } = await supabase
-      .from('notes')
+      .from('')
       .select('*')
       .eq('week_start', weekStart)
       .order('created_at', { ascending: true })
-    setNotes(data ?? [])
+    set(data ?? [])
   }, [])
 
   useEffect(() => {
@@ -180,32 +180,32 @@ export default function Dashboard() {
       const { data: { user } } = await supabase.auth.getUser()
       if (!user) { router.push('/login'); return }
       setUserId(user.id)
-      await loadNotes(0)
+      await load(0)
       setLoading(false)
 
       const channel = supabase
-        .channel('notes-realtime')
+        .channel('-realtime')
         .on('postgres_changes', {
-          event: '*', schema: 'public', table: 'notes',
+          event: '*', schema: 'public', table: '',
         }, (payload) => {
           if (payload.eventType === 'INSERT') {
-            setNotes(prev => {
+            set(prev => {
               if (prev.find(n => n.id === (payload.new as Note).id)) return prev
               return [...prev, payload.new as Note]
             })
           }
           if (payload.eventType === 'UPDATE') {
-            setNotes(prev => prev.map(n => n.id === payload.new.id ? payload.new as Note : n))
+            set(prev => prev.map(n => n.id === payload.new.id ? payload.new as Note : n))
           }
           if (payload.eventType === 'DELETE') {
-            setNotes(prev => prev.filter(n => n.id !== (payload.old as Note).id))
+            set(prev => prev.filter(n => n.id !== (payload.old as Note).id))
           }
         })
         .subscribe()
 
       const handleVisibilityChange = () => {
         if (document.visibilityState === 'visible') {
-          loadNotes(weekOffsetRef.current)
+          load(weekOffsetRef.current)
         }
       }
       document.addEventListener('visibilitychange', handleVisibilityChange)
@@ -216,11 +216,11 @@ export default function Dashboard() {
       }
     }
     init()
-  }, [loadNotes])
+  }, [load])
 
   useEffect(() => {
-    if (!loading) loadNotes(weekOffset)
-  }, [weekOffset, loadNotes])
+    if (!loading) load(weekOffset)
+  }, [weekOffset, load])
 
   const loadJournal = async () => {
     setJournalLoaded(false)
@@ -248,33 +248,33 @@ export default function Dashboard() {
     }, 500)
   }
 
-  const loadQuickNotes = async () => {
-    setQuickNotesLoaded(false)
+  const loadQuick = async () => {
+    setQuickLoaded(false)
     const { data, error } = await supabase
-      .from('quick_notes')
+      .from('quick_')
       .select('*')
       .eq('user_id', userId)
       .maybeSingle()
 
     if (error) {
-      console.error('Could not load quick notes:', error.message)
-      setQuickNotesContent('')
-      setQuickNotesId(null)
+      console.error('Could not load quick :', error.message)
+      setQuickContent('')
+      setQuickId(null)
     } else if (data) {
-      setQuickNotesContent(data.content || '')
-      setQuickNotesId(data.id)
+      setQuickContent(data.content || '')
+      setQuickId(data.id)
     } else {
-      setQuickNotesContent('')
-      setQuickNotesId(null)
+      setQuickContent('')
+      setQuickId(null)
     }
-    setQuickNotesLoaded(true)
+    setQuickLoaded(true)
   }
 
-  const handleQuickNotesChange = (value: string) => {
-    setQuickNotesContent(value)
-    setQuickNotesSaved(false)
-    if (quickNotesTimer.current) clearTimeout(quickNotesTimer.current)
-    quickNotesTimer.current = setTimeout(async () => {
+  const handleQuickChange = (value: string) => {
+    setQuickContent(value)
+    setQuickSaved(false)
+    if (quickTimer.current) clearTimeout(quickTimer.current)
+    quickTimer.current = setTimeout(async () => {
       const { data, error } = await supabase
         .from('quick_notes')
         .upsert(
@@ -587,7 +587,7 @@ export default function Dashboard() {
             <div className="journal-header">
               <div>
                 <div className="journal-title">Notes</div>
-                <div className="journal-date"></div>
+                <div className="journal-date">...</div>
               </div>
               <div className="journal-header-right">
                 <span className="journal-saved">{quickNotesSaved ? 'saved ✓' : 'saving...'}</span>
