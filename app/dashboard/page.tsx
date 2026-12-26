@@ -58,8 +58,8 @@ function NoteEditor({ note, onUpdate, onDelete, autoFocus }: {
   onDelete: (id: string) => void
   autoFocus?: boolean
 }) {
-  const [showToolbar, ShowToolbar] = useState(false)
-  const [toolbarPos, ToolbarPos] = useState({ top: 0, left: 0 })
+  const [showToolbar, setShowToolbar] = useState(false)
+  const [toolbarPos, setToolbarPos] = useState({ top: 0, left: 0 })
 
   const editor = useEditor({
     extensions: [
@@ -80,10 +80,10 @@ function NoteEditor({ note, onUpdate, onDelete, autoFocus }: {
         if (sel && sel.rangeCount > 0) {
           const range = sel.getRangeAt(0)
           const rect = range.getBoundingClientRect()
-          ToolbarPos({ top: rect.top - 44, left: Math.max(8, rect.left + rect.width / 2 - 140) })
-          ShowToolbar(true)
+          setToolbarPos({ top: rect.top - 44, left: Math.max(8, rect.left + rect.width / 2 - 140) })
+          setShowToolbar(true)
         }
-      } else ShowToolbar(false)
+      } else setShowToolbar(false)
     },
     onBlur: () => setTimeout(() => setShowToolbar(false), 200),
     editorProps: { attributes: { class: 'note-editor-inner' } },
@@ -110,7 +110,7 @@ function NoteEditor({ note, onUpdate, onDelete, autoFocus }: {
               className="color-btn"
               title={c.label}
               style={{ background: c.value || '#1C1C1A' }}
-              onClick={() => c.value === '' ? editor.chain().focus().unColor().run() : editor.chain().focus().Color(c.value).run()}
+              onClick={() => c.value === '' ? editor.chain().focus().unsetColor().run() : editor.chain().focus().setColor(c.value).run()}
             />
           ))}
         </div>
@@ -136,23 +136,23 @@ function JournalEditor({ content, onChange, editorKey }: {
 
 export default function Dashboard() {
   const router = useRouter()
-  const [notes, Notes] = useState<Note[]>([])
-  const [loading, Loading] = useState(true)
-  const [userId, UserId] = useState('')
-  const [hoveredDay, HoveredDay] = useState<number | null>(null)
-  const [selectedDay, SelectedDay] = useState<number>(new Date().getDay())
-  const [weekOff, WeekOff] = useState(0)
-  const [lastAddedId, LastAddedId] = useState<string | null>(null)
-  const [journalOpen, JournalOpen] = useState(false)
-  const [journalContent, JournalContent] = useState('')
+  const [notes, setNotes] = useState<Note[]>([])
+  const [loading, setLoading] = useState(true)
+  const [userId, setUserId] = useState('')
+  const [hoveredDay, setHoveredDay] = useState<number | null>(null)
+  const [selectedDay, setSelectedDay] = useState<number>(new Date().getDay())
+  const [weekOffset, setWeekOffset] = useState(0)
+  const [lastAddedId, setLastAddedId] = useState<string | null>(null)
+  const [journalOpen, setJournalOpen] = useState(false)
+  const [journalContent, setJournalContent] = useState('')
   const [journalId, setJournalId] = useState<string | null>(null)
   const [journalSaved, setJournalSaved] = useState(true)
   const [journalLoaded, setJournalLoaded] = useState(false)
-  const [Open, setOpen] = useState(false)
-  const [Content, setContent] = useState('')
-  const [Id, setId] = useState<string | null>(null)
-  const [Saved, setSaved] = useState(true)
-  const [Loaded, setQuickLoaded] = useState(false)
+  const [quickNotesOpen, setQuickNotesOpen] = useState(false)
+  const [quickNotesContent, setQuickNotesContent] = useState('')
+  const [quickNotesId, setQuickNotesId] = useState<string | null>(null)
+  const [quickNotesSaved, setQuickNotesSaved] = useState(true)
+  const [quickNotesLoaded, setQuickNotesLoaded] = useState(false)
   const debounceTimers = useRef<{ [key: string]: ReturnType<typeof setTimeout> }>({})
   const journalTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const quickTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -164,7 +164,7 @@ export default function Dashboard() {
     const days = getWeekDays(offset)
     const weekStart = fmt(days[0])
     const { data } = await supabase
-      .from('')
+      .from('notes')
       .select('*')
       .eq('week_start', weekStart)
       .order('created_at', { ascending: true })
@@ -184,21 +184,21 @@ export default function Dashboard() {
       setLoading(false)
 
       const channel = supabase
-        .channel('-realtime')
+        .channel('notes-realtime')
         .on('postgres_changes', {
-          event: '*', schema: 'public', table: '',
+          event: '*', schema: 'public', table: 'notes',
         }, (payload) => {
           if (payload.eventType === 'INSERT') {
-            set(prev => {
+            setNotes(prev => {
               if (prev.find(n => n.id === (payload.new as Note).id)) return prev
               return [...prev, payload.new as Note]
             })
           }
           if (payload.eventType === 'UPDATE') {
-            set(prev => prev.map(n => n.id === payload.new.id ? payload.new as Note : n))
+            setNotes(prev => prev.map(n => n.id === payload.new.id ? payload.new as Note : n))
           }
           if (payload.eventType === 'DELETE') {
-            set(prev => prev.filter(n => n.id !== (payload.old as Note).id))
+            setNotes(prev => prev.filter(n => n.id !== (payload.old as Note).id))
           }
         })
         .subscribe()
@@ -248,31 +248,31 @@ export default function Dashboard() {
     }, 500)
   }
 
-  const loadQuick = async () => {
-    setQuickLoaded(false)
+  const loadQuickNotes = async () => {
+    setQuickNotesLoaded(false)
     const { data, error } = await supabase
-      .from('quick_')
+      .from('quick_notes')
       .select('*')
       .eq('user_id', userId)
       .maybeSingle()
 
     if (error) {
       console.error('Could not load quick :', error.message)
-      setQuickContent('')
-      setQuickId(null)
+      setQuickNotesContent('')
+      setQuickNotesId(null)
     } else if (data) {
-      setQuickContent(data.content || '')
-      setQuickId(data.id)
+      setQuickNotesContent(data.content || '')
+      setQuickNotesId(data.id)
     } else {
-      setQuickContent('')
-      setQuickId(null)
+      setQuickNotesContent('')
+      setQuickNotesId(null)
     }
-    setQuickLoaded(true)
+    setQuickNotesLoaded(true)
   }
 
-  const handleQuickChange = (value: string) => {
-    setQuickContent(value)
-    setQuickSaved(false)
+  const handleQuickNotesChange = (value: string) => {
+    setQuickNotesContent(value)
+    setQuickNotesSaved(false)
     if (quickTimer.current) clearTimeout(quickTimer.current)
     quickTimer.current = setTimeout(async () => {
       const { data, error } = await supabase
