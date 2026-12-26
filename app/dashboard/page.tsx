@@ -148,8 +148,14 @@ export default function Dashboard() {
   const [journalId, setJournalId] = useState<string | null>(null)
   const [journalSaved, setJournalSaved] = useState(true)
   const [journalLoaded, setJournalLoaded] = useState(false)
+  const [quickNotesOpen, setQuickNotesOpen] = useState(false)
+  const [quickNotesContent, setQuickNotesContent] = useState('')
+  const [quickNotesId, setQuickNotesId] = useState<string | null>(null)
+  const [quickNotesSaved, setQuickNotesSaved] = useState(true)
+  const [quickNotesLoaded, setQuickNotesLoaded] = useState(false)
   const debounceTimers = useRef<{ [key: string]: ReturnType<typeof setTimeout> }>({})
   const journalTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const quickNotesTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const weekOffsetRef = useRef(0)
   const todayIndex = new Date().getDay()
   const weekDays = getWeekDays(weekOffset)
@@ -239,6 +245,57 @@ export default function Dashboard() {
         if (data) setJournalId(data.id)
       }
       setJournalSaved(true)
+    }, 500)
+  }
+
+  const loadQuickNotes = async () => {
+    setQuickNotesLoaded(false)
+    const { data, error } = await supabase
+      .from('quick_notes')
+      .select('*')
+      .eq('user_id', userId)
+      .maybeSingle()
+
+    if (error) {
+      console.error('Could not load quick notes:', error.message)
+      setQuickNotesContent('')
+      setQuickNotesId(null)
+    } else if (data) {
+      setQuickNotesContent(data.content || '')
+      setQuickNotesId(data.id)
+    } else {
+      setQuickNotesContent('')
+      setQuickNotesId(null)
+    }
+    setQuickNotesLoaded(true)
+  }
+
+  const handleQuickNotesChange = (value: string) => {
+    setQuickNotesContent(value)
+    setQuickNotesSaved(false)
+    if (quickNotesTimer.current) clearTimeout(quickNotesTimer.current)
+    quickNotesTimer.current = setTimeout(async () => {
+      const { data, error } = await supabase
+        .from('quick_notes')
+        .upsert(
+          {
+            ...(quickNotesId ? { id: quickNotesId } : {}),
+            user_id: userId,
+            content: value,
+            updated_at: new Date().toISOString(),
+          },
+          { onConflict: 'user_id' }
+        )
+        .select('id')
+        .single()
+
+      if (error) {
+        console.error('Could not save quick notes:', error.message)
+        setQuickNotesSaved(false)
+      } else {
+        if (data?.id) setQuickNotesId(data.id)
+        setQuickNotesSaved(true)
+      }
     }, 500)
   }
 
@@ -410,6 +467,9 @@ export default function Dashboard() {
             <button className="journal-btn" onClick={() => { setJournalOpen(true); loadJournal() }}>
               📓 <span>Open journal</span>
             </button>
+            <button className="journal-btn" onClick={() => { setQuickNotesOpen(true); loadQuickNotes() }}>
+              📝 <span>Notes</span>
+            </button>
             <button className="signout" onClick={signOut}>sign out →</button>
           </div>
         </header>
@@ -514,6 +574,35 @@ export default function Dashboard() {
                   content={journalContent}
                   onChange={handleJournalChange}
                   editorKey={journalId || 'new'}
+                />
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {quickNotesOpen && (
+        <div className="journal-overlay" onClick={() => setQuickNotesOpen(false)}>
+          <div className="journal-modal" onClick={e => e.stopPropagation()}>
+            <div className="journal-header">
+              <div>
+                <div className="journal-title">Quick notes</div>
+                <div className="journal-date">A space for anything on your mind</div>
+              </div>
+              <div className="journal-header-right">
+                <span className="journal-saved">{quickNotesSaved ? 'saved ✓' : 'saving...'}</span>
+                <button className="journal-close" onClick={() => setQuickNotesOpen(false)}>×</button>
+              </div>
+            </div>
+            <div className="journal-body">
+              {!quickNotesLoaded ? (
+                <div className="journal-loading">Loading...</div>
+              ) : (
+                <JournalEditor
+                  key={quickNotesId || 'quick-notes-new'}
+                  content={quickNotesContent}
+                  onChange={handleQuickNotesChange}
+                  editorKey={quickNotesId || 'quick-notes-new'}
                 />
               )}
             </div>
