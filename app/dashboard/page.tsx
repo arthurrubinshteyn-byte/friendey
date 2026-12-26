@@ -85,7 +85,7 @@ function NoteEditor({ note, onUpdate, onDelete, autoFocus }: {
         }
       } else ShowToolbar(false)
     },
-    onBlur: () => Timeout(() => ShowToolbar(false), 200),
+    onBlur: () => setTimeout(() => setShowToolbar(false), 200),
     editorProps: { attributes: { class: 'note-editor-inner' } },
   })
 
