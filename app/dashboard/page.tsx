@@ -148,11 +148,11 @@ export default function Dashboard() {
   const [journalId, setJournalId] = useState<string | null>(null)
   const [journalSaved, setJournalSaved] = useState(true)
   const [journalLoaded, setJournalLoaded] = useState(false)
-  const [quickNotesOpen, setQuickNotesOpen] = useState(false)
-  const [quickNotesContent, setQuickNotesContent] = useState('')
-  const [quickNotesId, setQuickNotesId] = useState<string | null>(null)
-  const [quickNotesSaved, setQuickNotesSaved] = useState(true)
-  const [quickNotesLoaded, setQuickNotesLoaded] = useState(false)
+  const [NotesOpen, setNotesOpen] = useState(false)
+  const [NotesContent, setNotesContent] = useState('')
+  const [NotesId, setNotesId] = useState<string | null>(null)
+  const [NotesSaved, setNotesSaved] = useState(true)
+  const [NotesLoaded, setQuickNotesLoaded] = useState(false)
   const debounceTimers = useRef<{ [key: string]: ReturnType<typeof setTimeout> }>({})
   const journalTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const quickNotesTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -586,8 +586,8 @@ export default function Dashboard() {
           <div className="journal-modal" onClick={e => e.stopPropagation()}>
             <div className="journal-header">
               <div>
-                <div className="journal-title">Quick notes</div>
-                <div className="journal-date">A space for anything on your mind</div>
+                <div className="journal-title">Notes</div>
+                <div className="journal-date"></div>
               </div>
               <div className="journal-header-right">
                 <span className="journal-saved">{quickNotesSaved ? 'saved ✓' : 'saving...'}</span>
