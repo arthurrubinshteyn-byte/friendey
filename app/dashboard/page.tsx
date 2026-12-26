@@ -26,7 +26,7 @@ function getWeekDays(offset = 0) {
   sunday.setHours(0, 0, 0, 0)
   return Array.from({ length: 7 }, (_, i) => {
     const d = new Date(sunday)
-    d.setDate(sunday.getDate() + i)
+    d.Date(sunday.getDate() + i)
     return d
   })
 }
@@ -58,8 +58,8 @@ function NoteEditor({ note, onUpdate, onDelete, autoFocus }: {
   onDelete: (id: string) => void
   autoFocus?: boolean
 }) {
-  const [showToolbar, setShowToolbar] = useState(false)
-  const [toolbarPos, setToolbarPos] = useState({ top: 0, left: 0 })
+  const [showToolbar, ShowToolbar] = useState(false)
+  const [toolbarPos, ToolbarPos] = useState({ top: 0, left: 0 })
 
   const editor = useEditor({
     extensions: [
@@ -80,12 +80,12 @@ function NoteEditor({ note, onUpdate, onDelete, autoFocus }: {
         if (sel && sel.rangeCount > 0) {
           const range = sel.getRangeAt(0)
           const rect = range.getBoundingClientRect()
-          setToolbarPos({ top: rect.top - 44, left: Math.max(8, rect.left + rect.width / 2 - 140) })
-          setShowToolbar(true)
+          ToolbarPos({ top: rect.top - 44, left: Math.max(8, rect.left + rect.width / 2 - 140) })
+          ShowToolbar(true)
         }
-      } else setShowToolbar(false)
+      } else ShowToolbar(false)
     },
-    onBlur: () => setTimeout(() => setShowToolbar(false), 200),
+    onBlur: () => Timeout(() => ShowToolbar(false), 200),
     editorProps: { attributes: { class: 'note-editor-inner' } },
   })
 
@@ -110,7 +110,7 @@ function NoteEditor({ note, onUpdate, onDelete, autoFocus }: {
               className="color-btn"
               title={c.label}
               style={{ background: c.value || '#1C1C1A' }}
-              onClick={() => c.value === '' ? editor.chain().focus().unsetColor().run() : editor.chain().focus().setColor(c.value).run()}
+              onClick={() => c.value === '' ? editor.chain().focus().unColor().run() : editor.chain().focus().Color(c.value).run()}
             />
           ))}
         </div>
@@ -136,15 +136,15 @@ function JournalEditor({ content, onChange, editorKey }: {
 
 export default function Dashboard() {
   const router = useRouter()
-  const [notes, setNotes] = useState<Note[]>([])
-  const [loading, setLoading] = useState(true)
-  const [userId, setUserId] = useState('')
-  const [hoveredDay, setHoveredDay] = useState<number | null>(null)
-  const [selectedDay, setSelectedDay] = useState<number>(new Date().getDay())
-  const [weekOffset, setWeekOffset] = useState(0)
-  const [lastAddedId, setLastAddedId] = useState<string | null>(null)
-  const [journalOpen, setJournalOpen] = useState(false)
-  const [journalContent, setJournalContent] = useState('')
+  const [notes, Notes] = useState<Note[]>([])
+  const [loading, Loading] = useState(true)
+  const [userId, UserId] = useState('')
+  const [hoveredDay, HoveredDay] = useState<number | null>(null)
+  const [selectedDay, SelectedDay] = useState<number>(new Date().getDay())
+  const [weekOff, WeekOff] = useState(0)
+  const [lastAddedId, LastAddedId] = useState<string | null>(null)
+  const [journalOpen, JournalOpen] = useState(false)
+  const [journalContent, JournalContent] = useState('')
   const [journalId, setJournalId] = useState<string | null>(null)
   const [journalSaved, setJournalSaved] = useState(true)
   const [journalLoaded, setJournalLoaded] = useState(false)
@@ -168,7 +168,7 @@ export default function Dashboard() {
       .select('*')
       .eq('week_start', weekStart)
       .order('created_at', { ascending: true })
-    set(data ?? [])
+    setNotes(data ?? [])
   }, [])
 
   useEffect(() => {
