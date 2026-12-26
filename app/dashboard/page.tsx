@@ -465,7 +465,7 @@ export default function Dashboard() {
           </div>
           <div className="header-right">
             <button className="journal-btn" onClick={() => { setJournalOpen(true); loadJournal() }}>
-              📓 <span>Open journal</span>
+              📓 <span>Journal</span>
             </button>
             <button className="journal-btn" onClick={() => { setQuickNotesOpen(true); loadQuickNotes() }}>
               📝 <span>Notes</span>
