@@ -586,8 +586,8 @@ export default function Dashboard() {
           <div className="journal-modal" onClick={e => e.stopPropagation()}>
             <div className="journal-header">
               <div>
-                <div className="journal-title">Notes</div>
-                <div className="journal-date">...</div>
+                <div className="journal-title">hey Notes</div>
+                <div className="journal-date">hey...</div>
               </div>
               <div className="journal-header-right">
                 <span className="journal-saved">{quickNotesSaved ? 'saved ✓' : 'saving...'}</span>
