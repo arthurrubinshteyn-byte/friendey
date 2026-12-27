@@ -413,6 +413,10 @@ export default function Dashboard() {
         .journal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.3); z-index: 100; display: flex; align-items: center; justify-content: center; animation: overlayIn 0.2s ease; backdrop-filter: blur(2px); padding: 20px; }
         @keyframes overlayIn { from { opacity: 0; } to { opacity: 1; } }
         .journal-modal { background: #FAFAF8; border-radius: 16px; width: 680px; max-width: 100%; height: 70vh; max-height: 600px; display: flex; flex-direction: column; box-shadow: 0 24px 60px rgba(0,0,0,0.15); animation: modalIn 0.2s ease; overflow: hidden; }
+        .journal-modal.quick-notes-modal {
+  width: 900px;
+  max-width: calc(100vw - 40px);
+}
         @keyframes modalIn { from { opacity: 0; transform: translateY(8px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
         .journal-header { display: flex; align-items: center; justify-content: space-between; padding: 18px 24px 14px; border-bottom: 1px solid #ECEAE4; flex-shrink: 0; }
         .journal-title { font-size: 14px; font-weight: 600; color: #1C1C1A; }
@@ -581,34 +585,34 @@ export default function Dashboard() {
         </div>
       )}
 
-      {quickNotesOpen && (
-        <div className="journal-overlay" onClick={() => setQuickNotesOpen(false)}>
-          <div className="journal-modal" onClick={e => e.stopPropagation()}>
-            <div className="journal-header">
-              <div>
-                <div className="journal-title">Quick notes</div>
-                <div className="journal-date">A space for anything on your mind</div>
-              </div>
-              <div className="journal-header-right">
-                <span className="journal-saved">{quickNotesSaved ? 'saved ✓' : 'saving...'}</span>
-                <button className="journal-close" onClick={() => setQuickNotesOpen(false)}>×</button>
-              </div>
-            </div>
-            <div className="journal-body">
-              {!quickNotesLoaded ? (
-                <div className="journal-loading">Loading...</div>
-              ) : (
-                <JournalEditor
-                  key={quickNotesId || 'quick-notes-new'}
-                  content={quickNotesContent}
-                  onChange={handleQuickNotesChange}
-                  editorKey={quickNotesId || 'quick-notes-new'}
-                />
-              )}
-            </div>
-          </div>
+{quickNotesOpen && (
+  <div className="journal-overlay" onClick={() => setQuickNotesOpen(false)}>
+    <div className="journal-modal quick-notes-modal" onClick={e => e.stopPropagation()}>
+      <div className="journal-header">
+        <div>
+          <div className="journal-title">Quick notes</div>
+          <div className="journal-date">A space for anything on your mind</div>
         </div>
-      )}
+        <div className="journal-header-right">
+          <span className="journal-saved">{quickNotesSaved ? 'saved ✓' : 'saving...'}</span>
+          <button className="journal-close" onClick={() => setQuickNotesOpen(false)}>×</button>
+        </div>
+      </div>
+      <div className="journal-body">
+        {!quickNotesLoaded ? (
+          <div className="journal-loading">Loading...</div>
+        ) : (
+          <JournalEditor
+            key={quickNotesId || 'quick-notes-new'}
+            content={quickNotesContent}
+            onChange={handleQuickNotesChange}
+            editorKey={quickNotesId || 'quick-notes-new'}
+          />
+        )}
+      </div>
+    </div>
+  </div>
+)}
     </>
   )
 }
