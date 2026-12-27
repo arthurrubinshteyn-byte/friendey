@@ -414,7 +414,7 @@ export default function Dashboard() {
         @keyframes overlayIn { from { opacity: 0; } to { opacity: 1; } }
         .journal-modal { background: #FAFAF8; border-radius: 16px; width: 680px; max-width: 100%; height: 70vh; max-height: 600px; display: flex; flex-direction: column; box-shadow: 0 24px 60px rgba(0,0,0,0.15); animation: modalIn 0.2s ease; overflow: hidden; }
         .journal-modal.quick-notes-modal {
-  width: 900px;
+  width: 1000px;
   max-width: calc(100vw - 40px);
 }
         @keyframes modalIn { from { opacity: 0; transform: translateY(8px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
